@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 
 const Stock = () => {
   const [stock, setAllstock] = useState([]);
@@ -9,7 +9,7 @@ const Stock = () => {
 
   const GetAllStock = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/v1/stock/");
+      const res = await api.get("/stock/");
       setAllstock(res.data.stock);
     } catch (error) {
       console.log(error);
@@ -23,7 +23,7 @@ const Stock = () => {
         totalQty: Number(totalQty),
       };
 
-      const res = await axios.post("http://localhost:5000/api/v1/stock/", data);
+      const res = await api.post("/stock/", data);
 
       console.log(res.data);
 
@@ -42,9 +42,7 @@ const Stock = () => {
 
   const StockDelete = async (id) => {
     try {
-      const res = await axios.delete(
-        `http://localhost:5000/api/v1/stock/${id}`,
-      );
+      const res = await api.delete(`/stock/${id}`);
       console.log(res.data);
       GetAllStock();
     } catch (error) {

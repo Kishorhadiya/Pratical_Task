@@ -1,94 +1,8 @@
-// import React, { useEffect } from "react";
-// import { useState } from "react";
-// import axios from "axios";
-// import { useParams } from "react-router";
-// import { useNavigate } from "react-router";
 
-// function Order() {
-//   const [customerName, setCustomerName] = useState("");
-//   const [stockname, setStockName] = useState("");
-//   const [orderQty, setOrderQty] = useState("");
-//   const [allorder, setAllorder] = useState([]);
-
-//   const navigate = useNavigate();
-//   const { id } = useParams();
-//   const GetAllData = async () => {
-//     try {
-//       const res = await axios.get(`http://localhost:5000/api/v1/order/`);
-
-//       setAllorder(res.data.order);
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   };
-
-//   useEffect(() => {
-//     GetAllData();
-//   }, []);
-
-//   const AddOrder = async () => {
-//     try {
-//       const data = { customerName, stockname, orderQty };
-//       const res = await axios.post(
-//         `http://localhost:5000/api/v1/order/`,
-//         data,
-//         { withCredentials: true },
-//       );
-
-//       console.log(res.data);
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   };
-
-//   const DeleteOrder = async (id) => {
-//     try {
-//       const res = await axios.delete(
-//         `http://localhost:5000/api/v1/order/${id}`,
-//         { withCredentials: true },
-//       );
-//       console.log("Order are Deleted..");
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   };
-
-//   return (
-//     <>
-//       <table border="1px" cellPadding="15">
-//         <thead>
-//           <tr>
-//             <th>customer</th>
-//             <th>stockName</th>
-//             <th>OrderQty</th>
-//             <th>Action</th>
-//           </tr>
-//         </thead>
-
-//         <tbody>
-//           {allorder.map((elem) => {
-//             return (
-//               <tr key={elem._id}>
-//                 <td>{elem.customerName}</td>
-//                 <td>{elem.stockid?.name || "Stock Deleted"}</td>
-//                 <td>{elem.orderQty}</td>
-//                 <td>
-//                   <button onClick={() => DeleteOrder(elem._id)}>Delete</button>
-//                 </td>
-//               </tr>
-//             );
-//           })}
-//         </tbody>
-//       </table>
-//     </>
-//   );
-// }
-
-// export default Order;
 
 
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 
 function Order() {
   const [customerName, setCustomerName] = useState("");
@@ -100,7 +14,7 @@ function Order() {
 
   const GetAllData = async () => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/v1/order/`);
+      const res = await api.get("/order/");
       setAllorder(res.data.order);
     } catch (error) {
       console.log(error);
@@ -109,7 +23,7 @@ function Order() {
 
   const GetAllStock = async () => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/v1/stock/`);
+      const res = await api.get("/stock/");
       setStocks(res.data.stock);
     } catch (error) {
       console.log(error);
@@ -125,10 +39,7 @@ function Order() {
     try {
       const data = { customerName, stockid, orderQty: Number(orderQty) };
 
-      const res = await axios.post(
-        `http://localhost:5000/api/v1/order/`,
-        data,
-      );
+      const res = await api.post("/order/", data);
 
       console.log(res.data);
 
@@ -145,9 +56,7 @@ function Order() {
 
   const DeleteOrder = async (id) => {
     try {
-      const res = await axios.delete(
-        `http://localhost:5000/api/v1/order/${id}`,
-      );
+      const res = await api.delete(`/order/${id}`);
 
       console.log("Order are Deleted..");
       GetAllData();
