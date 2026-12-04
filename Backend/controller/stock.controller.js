@@ -4,35 +4,35 @@ export const Addstock = async (req, res) => {
   try {
     const { name, totalQty } = req.body;
 
-    if (!name) {
+    if (!name || !name.trim()) {
       return res.status(400).json({
-        message: "name is required",
+        message: "Stock name is required",
       });
     }
 
-    if (totalQty <= 0) {
+    if (!totalQty || Number(totalQty) <= 0 || isNaN(Number(totalQty))) {
       return res.status(400).json({
-        message: "Stock quantity  must be greather then 0",
+        message: "Stock quantity must be greater than 0",
       });
     }
 
-    const cheackStock = await Stock.findOne({ name });
+    const cheackStock = await Stock.findOne({ name: name.trim() });
 
     if (cheackStock) {
       return res.status(400).json({
-        message: "stock name already exits",
+        message: "Stock name already exists",
       });
     }
 
     const stock = await Stock.create({
-      name,
-      totalQty,
-      avalibleQty: totalQty,
+      name: name.trim(),
+      totalQty: Number(totalQty),
+      avalibleQty: Number(totalQty),
       orderQty: 0,
     });
 
     return res.status(200).json({
-      message: "Stock created Succesfully...",
+      message: "Stock created successfully",
       stock,
     });
   } catch (error) {

@@ -5,9 +5,16 @@ export const AddOrder = async (req, res) => {
   try {
     const { customerName, orderQty, stockid } = req.body;
 
-    if (!customerName || !orderQty || !stockid) {
+    if (!customerName || !customerName.trim() || !orderQty || !stockid) {
       return res.status(400).json({
         message: "All fields are required",
+      });
+    }
+
+    const qty = Number(orderQty);
+    if (isNaN(qty) || qty <= 0) {
+      return res.status(400).json({
+        message: "Order quantity must be greater than 0",
       });
     }
 
@@ -19,26 +26,26 @@ export const AddOrder = async (req, res) => {
       });
     }
 
-    if (Number(orderQty) > stock.avalibleQty) {
+    if (qty > stock.avalibleQty) {
       return res.status(400).json({
-        message: "Not enough stock available",
+        message: `Not enough stock available (Available: ${stock.avalibleQty})`,
       });
     }
 
     const order = await Order.create({
-      customerName,
+      customerName: customerName.trim(),
       stockid,
-      orderQty,
+      orderQty: qty,
     });
 
-    stock.avalibleQty -= Number(orderQty);
-    stock.orderQty += Number(orderQty);
+    stock.avalibleQty -= qty;
+    stock.orderQty += qty;
     await stock.save();
 
-
     return res.status(201).json({
-      message: "Order successfully created",
+      message: "Order placed successfully",
       order,
+      stock,
     });
   } catch (error) {
     return res.status(500).json({
@@ -67,8 +74,14 @@ export const DeleteOrder = async (req, res) => {
     const { id } = req.params;
 
     const order = await Order.findByIdAndDelete(id);
+    if (!order) {
+      return res.status(404).json({
+        message: "Order not found",
+      });
+    }
+
     return res.status(200).json({
-      message: "Delete order",
+      message: "Order deleted successfully",
     });
   } catch (error) {
     return res.status(500).json({

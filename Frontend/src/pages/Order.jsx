@@ -1,8 +1,6 @@
-
-
-
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api/api";
+import ConfirmModal from "../components/ConfirmModal";
 
 function Order() {
   const [customerName, setCustomerName] = useState("");
@@ -12,21 +10,36 @@ function Order() {
   const [stocks, setStocks] = useState([]);
   const [show, setShow] = useState(false);
 
+  const [successMsg, setSuccessMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [modalError, setModalError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const [deleteItem, setDeleteItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [sortConfig, setSortConfig] = useState({ key: "", asc: true });
+
+  const showSuccess = (msg) => {
+    setErrorMsg("");
+    setSuccessMsg(msg);
+    setTimeout(() => setSuccessMsg(""), 3500);
+  };
+
   const GetAllData = async () => {
     try {
       const res = await api.get("/order/");
-      setAllorder(res.data.order);
+      setAllorder(res.data.order || []);
     } catch (error) {
-      console.log(error);
+      setErrorMsg(error.response?.data?.message || "Failed to fetch orders");
     }
   };
 
   const GetAllStock = async () => {
     try {
       const res = await api.get("/stock/");
-      setStocks(res.data.stock);
+      setStocks(res.data.stock || []);
     } catch (error) {
-      console.log(error);
+      setErrorMsg(error.response?.data?.message || "Failed to fetch stock");
     }
   };
 
@@ -35,157 +48,268 @@ function Order() {
     GetAllStock();
   }, []);
 
-  const AddOrder = async () => {
+  const openModal = () => {
+    setCustomerName("");
+    setStockid("");
+    setOrderQty("");
+    setModalError("");
+    setShow(true);
+  };
+
+  const AddOrder = async (e) => {
+    e.preventDefault();
+    setModalError("");
+
+    if (!customerName.trim()) {
+      setModalError("Customer Name is required.");
+      return;
+    }
+
+    if (!stockid) {
+      setModalError("Stock is required.");
+      return;
+    }
+
+    const qty = Number(orderQty);
+    if (!orderQty || isNaN(qty) || qty <= 0) {
+      setModalError("Order Qty must be greater than 0.");
+      return;
+    }
+
+    const selectedStock = stocks.find((s) => s._id === stockid);
+    if (selectedStock && qty > selectedStock.avalibleQty) {
+      setModalError(
+        `Not enough stock available (Available: ${selectedStock.avalibleQty}).`
+      );
+      return;
+    }
+
+    setLoading(true);
     try {
-      const data = { customerName, stockid, orderQty: Number(orderQty) };
+      const data = {
+        customerName: customerName.trim(),
+        stockid,
+        orderQty: qty,
+      };
 
       const res = await api.post("/order/", data);
-
-      console.log(res.data);
 
       setCustomerName("");
       setStockid("");
       setOrderQty("");
       setShow(false);
+      showSuccess(res.data?.message || "Order placed successfully");
       GetAllData();
       GetAllStock();
     } catch (error) {
-      console.log(error);
+      setModalError(error.response?.data?.message || "Failed to place order");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const DeleteOrder = async (id) => {
+  const confirmDeleteOrder = async () => {
+    if (!deleteItem) return;
+
+    setDeleting(true);
     try {
-      const res = await api.delete(`/order/${id}`);
-
-      console.log("Order are Deleted..");
+      const res = await api.delete(`/order/${deleteItem._id}`);
+      setDeleteIdClean();
+      showSuccess(res.data?.message || "Order deleted successfully");
       GetAllData();
-
     } catch (error) {
-      console.log(error);
+      setDeleteIdClean();
+      setErrorMsg(error.response?.data?.message || "Failed to delete order");
+    } finally {
+      setDeleting(false);
     }
   };
+
+  const setDeleteIdClean = () => setDeleteItem(null);
+
+  const handleSort = (key) => {
+    const asc = sortConfig.key === key ? !sortConfig.asc : true;
+    setSortConfig({ key, asc });
+  };
+
+  const sortedOrders = [...allorder].sort((a, b) => {
+    if (!sortConfig.key) return 0;
+    const valA =
+      sortConfig.key === "stockName"
+        ? a.stockid?.name || ""
+        : a[sortConfig.key];
+    const valB =
+      sortConfig.key === "stockName"
+        ? b.stockid?.name || ""
+        : b[sortConfig.key];
+    if (typeof valA === "string") {
+      return sortConfig.asc
+        ? valA.localeCompare(valB)
+        : valB.localeCompare(valA);
+    }
+    return sortConfig.asc ? valA - valB : valB - valA;
+  });
 
   return (
     <>
-      <table border="1px" cellPadding="15">
+      <div className="panel-header">
+        <span className="panel-title">Order</span>
+        <button type="button" className="btn-wire" onClick={openModal}>
+          Add Order
+        </button>
+      </div>
+
+      {successMsg && (
+        <div className="status-banner status-success">
+          <span>{successMsg}</span>
+          <button
+            type="button"
+            className="banner-close"
+            onClick={() => setSuccessMsg("")}
+          >
+            &times;
+          </button>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="status-banner status-error">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            className="banner-close"
+            onClick={() => setErrorMsg("")}
+          >
+            &times;
+          </button>
+        </div>
+      )}
+
+      <table className="wire-table">
         <thead>
           <tr>
-            <th colSpan="4">
-              <button onClick={() => setShow(true)}>
-                Add Order
-              </button>
+            <th className="sortable" onClick={() => handleSort("customerName")}>
+              Customer <span className="sort-icon">&#8597;</span>
             </th>
-          </tr>
-
-          <tr>
-            <th>customer</th>
-            <th>stockName</th>
-            <th>OrderQty</th>
+            <th className="sortable" onClick={() => handleSort("stockName")}>
+              Stock Name <span className="sort-icon">&#8597;</span>
+            </th>
+            <th className="sortable" onClick={() => handleSort("orderQty")}>
+              Order Qty <span className="sort-icon">&#8597;</span>
+            </th>
             <th>Action</th>
           </tr>
         </thead>
 
         <tbody>
-          {allorder.map((elem) => {
-            return (
+          {sortedOrders.length === 0 ? (
+            <tr>
+              <td colSpan="4" className="empty-row">
+                No orders yet. Click &quot;Add Order&quot; to place one.
+              </td>
+            </tr>
+          ) : (
+            sortedOrders.map((elem) => (
               <tr key={elem._id}>
                 <td>{elem.customerName}</td>
                 <td>{elem.stockid?.name || "Stock Deleted"}</td>
                 <td>{elem.orderQty}</td>
                 <td>
-                  <button onClick={() => DeleteOrder(elem._id)}>
+                  <button
+                    type="button"
+                    className="btn-delete"
+                    onClick={() => setDeleteItem(elem)}
+                  >
                     Delete
                   </button>
                 </td>
               </tr>
-            );
-          })}
+            ))
+          )}
         </tbody>
       </table>
 
       {show && (
-        <div className="modal">
-          <div className="modal-content">
-            <h2>Add New Order</h2>
-
-            Customer Name:
-            <input
-              type="text"
-              placeholder="Enter Customer Name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
-
-            Stock Name:
-            <select
-              value={stockid}
-              onChange={(e) => setStockid(e.target.value)}
+        <div className="modal-overlay">
+          <div className="modal-box">
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setShow(false)}
+              aria-label="Close"
             >
-              <option value="">Select Stock</option>
-              {stocks.map((item) => {
-                if (item.avalibleQty > 0) {
-                  return (
-                    <option key={item._id} value={item._id}>
-                      {item.name} ({item.avalibleQty})
-                    </option>
-                  );
-                }
-                return null;
-              })}
-            </select>
-
-            Order Quantity:
-            <input
-              type="number"
-              placeholder="Enter Order Quantity"
-              value={orderQty}
-              onChange={(e) => setOrderQty(e.target.value)}
-            />
-
-            <button onClick={AddOrder}>
-              Add Order
+              &times;
             </button>
 
-            <button onClick={() => setShow(false)}>
-              Cancel
-            </button>
+            <h2 className="modal-title">Add Order</h2>
+
+            {modalError && <div className="modal-error">{modalError}</div>}
+
+            <form onSubmit={AddOrder} noValidate>
+              <div className="form-row">
+                <label htmlFor="customer-name">Customer Name</label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-row">
+                <label htmlFor="order-stock">Stock</label>
+                <select
+                  id="order-stock"
+                  value={stockid}
+                  onChange={(e) => setStockid(e.target.value)}
+                  required
+                >
+                  <option value="">Select Stock</option>
+                  {stocks.map((item) =>
+                    item.avalibleQty > 0 ? (
+                      <option key={item._id} value={item._id}>
+                        {item.name} ({item.avalibleQty})
+                      </option>
+                    ) : null
+                  )}
+                </select>
+              </div>
+
+              <div className="form-row">
+                <label htmlFor="order-qty">Order Qty</label>
+                <input
+                  id="order-qty"
+                  type="number"
+                  min="1"
+                  value={orderQty}
+                  onChange={(e) => setOrderQty(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="submit"
+                  className="btn-wire btn-save wide"
+                  disabled={loading}
+                >
+                  {loading ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
 
-      <style>
-        {`
-          .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-          }
-
-          .modal-content {
-            background: white;
-            padding: 25px;
-            width: 350px;
-            border-radius: 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-          }
-
-          .modal-content input,
-          .modal-content select {
-            padding: 10px;
-          }
-
-          .modal-content button {
-            padding: 10px;
-            cursor: pointer;
-          }
-        `}
-      </style>
+      <ConfirmModal
+        open={Boolean(deleteItem)}
+        title="Confirm Delete"
+        message={`Are you sure you want to delete the order for "${deleteItem?.customerName}"?`}
+        onConfirm={confirmDeleteOrder}
+        onCancel={setDeleteIdClean}
+        loading={deleting}
+      />
     </>
   );
 }

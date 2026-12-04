@@ -1,0 +1,267 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #222222;
+  font-size: 14px;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.sidebar {
+  width: 170px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-link {
+  display: block;
+  text-align: center;
+  padding: 18px 12px;
+  text-decoration: none;
+  color: #222222;
+  font-weight: 600;
+  background: #ffffff;
+  border-right: 1px solid #999999;
+  border-bottom: 1px solid #999999;
+}
+
+.sidebar-link.active {
+  background: #e4e4e4;
+}
+
+.sidebar-link:hover:not(.active) {
+  background: #f5f5f5;
+}
+
+.main-panel {
+  flex: 1;
+  border-left: 1px solid #999999;
+  border-bottom: 1px solid #999999;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #999999;
+}
+
+.panel-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.btn-wire {
+  background: #dfdfdf;
+  border: 1px solid #888888;
+  border-radius: 4px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #222222;
+  cursor: pointer;
+}
+
+.btn-wire:hover:not(:disabled) {
+  background: #d2d2d2;
+}
+
+.btn-wire:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-delete {
+  background: transparent;
+  border: none;
+  color: #222222;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  color: #c62828;
+  text-decoration: underline;
+}
+
+.wire-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.wire-table th,
+.wire-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #999999;
+  font-size: 14px;
+}
+
+.wire-table th {
+  font-weight: 600;
+  user-select: none;
+}
+
+.wire-table th.sortable {
+  cursor: pointer;
+}
+
+.sort-icon {
+  color: #b0b0b0;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.empty-row {
+  color: #777777;
+  padding: 24px 16px;
+}
+
+.status-banner {
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid #999999;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-success {
+  background: #edf7ed;
+  color: #1e6b2b;
+}
+
+.status-error {
+  background: #fdecea;
+  color: #b71c1c;
+}
+
+.banner-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Modal matching wireframe */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: #ffffff;
+  width: 100%;
+  max-width: 370px;
+  padding: 22px 26px 24px;
+  position: relative;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #666666;
+  cursor: pointer;
+}
+
+.modal-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.modal-error {
+  background: #fdecea;
+  color: #b71c1c;
+  border: 1px solid #f5c2c0;
+  padding: 7px 10px;
+  font-size: 12px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.form-row.compact {
+  grid-template-columns: 65px 1fr;
+}
+
+.form-row label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-row input,
+.form-row select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #999999;
+  font-size: 13px;
+  outline: none;
+  background: #ffffff;
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  border-color: #444444;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn-save {
+  min-width: 110px;
+  padding: 6px 24px;
+}
+
+.btn-save.wide {
+  min-width: 175px;
+}
+
+.confirm-text {
+  text-align: center;
+  font-size: 13px;
+  color: #444444;
+  margin-bottom: 18px;
+}

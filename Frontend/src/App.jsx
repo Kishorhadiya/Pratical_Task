@@ -1,32 +1,38 @@
+import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import Order from "./pages/Order";
 import Stock from "./pages/Stock";
-import { BrowserRouter, Routes, Route, Link } from "react-router";
 
 function App() {
   return (
     <BrowserRouter>
-      <table width="100%" border="1" cellPadding="15" cellSpacing="0">
-        <tbody>
-          <tr>
-            <td width="200" vAlign="top" bgColor="#dbeafe">
-              <h2>Menu</h2>
-              <p>
-                <Link to="/">Stock</Link>
-              </p>
-              <p>
-                <Link to="/order">Order</Link>
-              </p>
-            </td>
+      <div className="app-layout">
+        <aside className="sidebar">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            Stock
+          </NavLink>
+          <NavLink
+            to="/order"
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
+          >
+            Order
+          </NavLink>
+        </aside>
 
-            <td vAlign="top">
-              <Routes>
-                <Route path="/" element={<Stock />} />
-                <Route path="/order" element={<Order />} />
-              </Routes>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <main className="main-panel">
+          <Routes>
+            <Route path="/" element={<Stock />} />
+            <Route path="/order" element={<Order />} />
+          </Routes>
+        </main>
+      </div>
     </BrowserRouter>
   );
 }
